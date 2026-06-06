@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D First Person Perspective</title>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: sans-serif; }
+        #instructions {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            z-index: 10;
+        }
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        #hotbar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px;
+            border-radius: 12px;
+            border: 2px solid #444;
+            pointer-events: none;
+        }
+        .slot {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #666;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+        .slot.selected { border-color: #fff; background: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body>
+    <div id="instructions">
+        <h1>Click để bắt đầu</h1>
+        <p>(W, A, S, D = Di chuyển, SPACE = Nhảy, MOUSE = Nhìn xung quanh)</p>
+    </div>
+    <div id="crosshair"></div>
+    <div id="hotbar">
+        <div class="slot selected">1</div>
+        <div class="slot">2</div>
+        <div class="slot">3</div>
+        <div class="slot">4</div>
+        <div class="slot">5</div>
+        <div class="slot">6</div>
+        <div class="slot">7</div>
+        <div class="slot">8</div>
+        <div class="slot">9</div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        // Cấu hình cơ bản
+        let camera, scene, renderer, controls;
+        let moveForward = false;
+        let moveBackward = false;
+        let moveLeft = false;
+        let moveRight = false;
+        let canJump = false;
+
+        let monster;
+        const monsterSpeed = 4.0; // Tốc độ đuổi theo (chậm)
+
+        let selectedSlot = 0;
+        let prevTime = performance.now();
+        let hand; // Biến cho đồ họa tay
+        const velocity = new THREE.Vector3();
+        const direction = new THREE.Vector3();
+
+        init();
+        animate();
+
+        function init() {
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.y = 1.6; // Chiều cao mắt người
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87ceeb); // Bầu trời xanh
+            scene.fog = new THREE.Fog(0x87ceeb, 0, 750);
+
+            // Ánh sáng
+            const light = new THREE.HemisphereLight(0xeeeeff, 0x777788, 2.5);
+            light.position.set(0.5, 1, 0.75);
+            scene.add(light);
+
+            // Controls
+            controls = new PointerLockControls(camera, document.body);
+
+            // Đồ họa tay (Một khối hộp đơn giản gắn vào camera)
+            const handGeometry = new THREE.BoxGeometry(0.2, 0.2, 0.5);
+            const handMaterial = new THREE.MeshPhongMaterial({ color: 0xd2b48c }); // Màu da người
+            hand = new THREE.Mesh(handGeometry, handMaterial);
+            hand.position.set(0.4, -0.3, -0.5); // Đặt ở góc dưới bên phải
+            camera.add(hand);
+            scene.add(camera); // Thêm camera vào scene để thấy tay
+
+            const instructions = document.getElementById('instructions');
+            instructions.addEventListener('click', () => {
+                controls.lock();
+            });
+
+            controls.addEventListener('lock', () => {
+                instructions.style.display = 'none';
+            });
+
+            controls.addEventListener('unlock', () => {
+                instructions.style.display = 'flex';
+            });
+
+            scene.add(controls.getObject());
+
+            // Khởi tạo Entity (Hình ảnh đuổi theo)
+            const textureLoader = new THREE.TextureLoader();
+            const monsterTexture = textureLoader.load(
+                'T1.jpg', // Sử dụng ảnh T1.jpg cho thực thể
+                undefined, // onProgress callback
+                (err) => {
+                    console.error('Lỗi khi tải ảnh T1.jpg:', err);
+                    alert('Không thể tải ảnh T1.jpg. Hãy đảm bảo file ảnh nằm cùng thư mục với klk.html và bạn đang chạy qua một server cục bộ (ví dụ: Live Server).');
+                }
+            );
+            const monsterMaterial = new THREE.SpriteMaterial({ map: monsterTexture });
+            monster = new THREE.Sprite(monsterMaterial);
+            monster.scale.set(50, 50, 1); // Tăng kích thước quái vật lên 50x50 để dễ nhìn hơn
+            monster.position.set(50, 10, 50); // Đặt ở vị trí dễ nhìn hơn
+            scene.add(monster);
+
+            // --- CÁCH CÀI MÔ HÌNH 3D BÊN NGOÀI ---
+            const gltfLoader = new GLTFLoader();
+            /* 
+            // Ví dụ: Tải một mô hình tên là 'house.glb'
+            gltfLoader.load('path/to/your_model.glb', (gltf) => {
+                const model = gltf.scene;
+                model.position.set(0, 0, -50); // Đặt vị trí
+                model.scale.set(10, 10, 10);   // Chỉnh kích thước
+                scene.add(model);
+                console.log("Đã tải xong mô hình!");
+            }, 
+            (xhr) => {
+                console.log((xhr.loaded / xhr.total * 100) + '% đã tải');
+            }, 
+            (error) => {
+                console.error('Lỗi khi tải mô hình:', error);
+            });
+            */
+
+            // Logic cuộn chuột thay đổi slot
+            const slots = document.querySelectorAll('.slot');
+            window.addEventListener('wheel', (event) => {
+                if (!controls.isLocked) return;
+                slots[selectedSlot].classList.remove('selected');
+                if (event.deltaY > 0) {
+                    selectedSlot = (selectedSlot + 1) % 9;
+                } else {
+                    selectedSlot = (selectedSlot - 1 + 9) % 9;
+                }
+                slots[selectedSlot].classList.add('selected');
+            });
+
+            // Sự kiện bàn phím
+            const onKeyDown = (event) => {
+                switch (event.code) {
+                    case 'ArrowUp':
+                    case 'KeyW': moveForward = true; break;
+                    case 'ArrowLeft':
+                    case 'KeyA': moveLeft = true; break;
+                    case 'ArrowDown':
+                    case 'KeyS': moveBackward = true; break;
+                    case 'ArrowRight':
+                    case 'KeyR':
+                    case 'KeyD': moveRight = true; break;
+                    case 'Space':
+                        if (canJump === true) velocity.y += 350; // Lực nhảy
+                        canJump = false;
+                        break;
+                }
+            };
+
+            const onKeyUp = (event) => {
+                switch (event.code) {
+                    case 'ArrowUp':
+                    case 'KeyW': moveForward = false; break;
+                    case 'ArrowLeft':
+                    case 'KeyA': moveLeft = false; break;
+                    case 'ArrowDown':
+                    case 'KeyS': moveBackward = false; break;
+                    case 'ArrowRight':
+                    case 'KeyD': moveRight = false; break;
+                }
+            };
+
+            document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('keyup', onKeyUp);
+
+            // Mặt đất
+            const floorGeometry = new THREE.PlaneGeometry(2000, 2000, 100, 100);
+            floorGeometry.rotateX(-Math.PI / 2);
+            const floorMaterial = new THREE.MeshPhongMaterial({ color: 0x444444 });
+            const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            scene.add(floor);
+
+            // Thêm một số khối hộp để dễ quan sát di chuyển
+            const boxGeometry = new THREE.BoxGeometry(20, 20, 20);
+            for (let i = 0; i < 50; i++) {
+                const boxMaterial = new THREE.MeshPhongMaterial({ color: Math.random() * 0xffffff });
+                const box = new THREE.Mesh(boxGeometry, boxMaterial);
+                box.position.x = Math.floor(Math.random() * 20 - 10) * 20;
+                box.position.y = 10;
+                box.position.z = Math.floor(Math.random() * 20 - 10) * 20;
+                scene.add(box);
+            }
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.body.appendChild(renderer.domElement);
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = performance.now();
+
+            if (controls.isLocked === true) {
+                const delta = (time - prevTime) / 1000;
+
+                // Lực cản (Damping)
+                velocity.x -= velocity.x * 10.0 * delta;
+                velocity.z -= velocity.z * 10.0 * delta;
+                velocity.y -= 9.8 * 100.0 * delta; // Trọng lực (Gravity)
+
+                direction.z = Number(moveForward) - Number(moveBackward);
+                direction.x = Number(moveRight) - Number(moveLeft);
+                direction.normalize(); // Đảm bảo di chuyển chéo không nhanh hơn
+
+                if (moveForward || moveBackward) velocity.z -= direction.z * 400.0 * delta;
+                if (moveLeft || moveRight) velocity.x -= direction.x * 400.0 * delta;
+
+                controls.moveRight(-velocity.x * delta);
+                controls.moveForward(-velocity.z * delta);
+
+                // Entity đuổi theo người chơi
+                const playerPos = controls.getObject().position;
+                const moveDir = new THREE.Vector3();
+                moveDir.subVectors(playerPos, monster.position).normalize();
+                monster.position.addScaledVector(moveDir, monsterSpeed * delta);
+                monster.position.y = 10; // Giữ quái vật lơ lửng ở độ cao 10
+
+                // Debug: Log vị trí quái vật và người chơi (bạn có thể bỏ comment để xem vị trí trong console)
+                // console.log('Player:', playerPos.x.toFixed(2), playerPos.y.toFixed(2), playerPos.z.toFixed(2));
+                // console.log('Monster:', monster.position.x.toFixed(2), monster.position.y.toFixed(2), monster.position.z.toFixed(2));
+
+                // Hiệu ứng tay di chuyển nhẹ khi đi bộ
+                if (moveForward || moveBackward || moveLeft || moveRight) {
+                    hand.position.y = -0.3 + Math.sin(time * 0.01) * 0.02;
+                }
+
+                controls.getObject().position.y += (velocity.y * delta);
+
+                // Kiểm tra chạm đất
+                if (controls.getObject().position.y < 1.6) {
+                    velocity.y = 0;
+                    controls.getObject().position.y = 1.6;
+                    canJump = true;
+                }
+            }
+
+            prevTime = time;
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+</html>

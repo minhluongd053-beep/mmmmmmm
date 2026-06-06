@@ -1,0 +1,156 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                  🎮 HỆ THỐNG 100 NÂNG CẬP - START HERE                    ║
+║                    Survivor Lite: Thức Tỉnh Upgrade System                 ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📂 YOU HAVE 10 FILES IN THIS FOLDER:
+
+CODE FILES (Thêm vào game của bạn):
+  1. upgrade-system.js           ⚙️  100 upgrades + logic
+  2. game-integration.js         🔗  Game integration
+  3. Index.html                  🎮  Game chính (cần update)
+
+INTERACTIVE UI (Xem upgrades online):
+  4. upgrades-catalog.html       🎯  Xem 100 upgrades
+  5. SYSTEM-SUMMARY.html         📊  Visual overview
+
+DOCUMENTATION (Đọc hướng dẫn):
+  6. START-HERE.md               📖  Bắt đầu từ đây!
+  7. IMPLEMENTATION-GUIDE.md     👨‍💻  Cách implement (15 phút)
+  8. README.md                   📚  Full docs (Vietnamese)
+  9. SYSTEM-GUIDE.md             🔍  Technical guide
+ 10. QUICK-REFERENCE.md          ⚡  Cheat sheet
+
+
+🚀 QUICK START (Chọn 1 trong 3):
+
+1. Nếu bạn chỉ muốn XEM upgrades:
+   ➜ Mở: upgrades-catalog.html
+   ⏱️  Mất: 5 phút
+
+2. Nếu bạn muốn IMPLEMENT vào game:
+   ➜ Đọc: IMPLEMENTATION-GUIDE.md
+   ⏱️  Mất: 15 phút
+
+3. Nếu bạn muốn HIỂU sâu:
+   ➜ Đọc: START-HERE.md → README.md
+   ⏱️  Mất: 30 phút
+
+
+📖 RECOMMENDED READING ORDER:
+
+1. START-HERE.md               (5 min)  - Overview
+2. upgrades-catalog.html       (10 min) - Xem visual
+3. QUICK-REFERENCE.md          (10 min) - Tra cứu
+4. IMPLEMENTATION-GUIDE.md     (15 min) - Code
+5. README.md                   (30 min) - Deep dive
+6. SYSTEM-GUIDE.md             (30 min) - Technical
+
+
+⌨️ DEV HOTKEYS (Khi test trong game):
+  O = Super Legendary upgrade
+  I = Legendary upgrade
+  U = Super Rare upgrade
+  Y = Rare upgrade
+  T = Normal upgrade
+  L = Spawn Boss
+
+
+💻 INTEGRATION (3 bước):
+
+1. Include scripts vào Index.html:
+   <script src="upgrade-system.js"></script>
+   <script src="game-integration.js"></script>
+
+2. Init trong game:
+   GameUpgradeIntegration.init(game);
+
+3. Khi level up:
+   const choices = upgradeSystem.getRandomUpgrades(3);
+   GameUpgradeIntegration.grantUpgrade(selected);
+
+
+📊 SYSTEM STATS:
+
+  Total Upgrades:    100
+  Groups:            6 (Survival, Weapon, Element, Orbital, Curse, Boss)
+  Rarity Tiers:      6 (Basic → Super Legendary)
+  Orbital Items:     20 (Auto-summons)
+  Curse Items:       15 (High risk, high reward)
+  Synergies:         20+ (Combo bonuses)
+  Dev Hotkeys:       6
+
+
+🎯 6 UPGRADE GROUPS:
+
+  1-15    Sinh Tồn (❤️ Health, 🛡️ Defense, 👟 Speed)
+  16-35   Vũ Khí (🔪 Damage, 🎯 Piercing, 💫 Crit)
+  36-55   Nguyên Tố (🔥 Fire, ❄️ Ice, ⚡ Lightning)
+  56-75   Orbital (⚔️ Swords, 🤖 Drones, 🔨 Hammers)
+  76-90   Lời Nguyền ⚠️ (😈 Trade-off items)
+  91-100  Boss (💪 Boss-specific)
+
+
+🎨 6 RARITY TIERS & COLORS:
+
+  🟫 Cơ bản           #8B7355 (Brown)
+  🟢 Bình thường      #22C55E (Green)
+  🔵 Hiếm             #3B82F6 (Blue)
+  🟣 Siêu hiếm        #A855F7 (Purple)
+  ⭐ Huyền thoại      #EAB308 (Gold)
+  🔴 Siêu huyền       #EF4444 (Red)
+
+
+✨ FEATURES:
+
+  ✅ 100 unique upgrades
+  ✅ 6 thematic groups
+  ✅ 6 rarity tiers
+  ✅ Synergy system (combo bonuses)
+  ✅ Interactive catalog UI
+  ✅ Developer hotkeys
+  ✅ Full documentation
+  ✅ Color-coded system
+  ✅ Ready to integrate
+  ✅ Complete balance
+
+
+🙏 DESIGN PHILOSOPHY:
+
+Based on "Indra's Net" (Lưới Đế Thích) from Buddhism:
+
+  "Each jewel on Indra's Net reflects all others.
+   Similarly, each upgrade affects the whole system.
+   Synergy creates infinite power through connection."
+
+  = Không có upgrade nào độc lập
+  = Kết nối tạo sức mạnh vô hạn
+  = Hệ thống cân bằng & linh hoạt
+
+
+📞 NEED HELP?
+
+1. Check START-HERE.md for overview
+2. Check QUICK-REFERENCE.md for tables
+3. Check IMPLEMENTATION-GUIDE.md for code
+4. Check browser console (F12) for errors
+5. Check README.md for details
+
+
+🎮 NEXT STEPS:
+
+→ Open: START-HERE.md
+→ Then: upgrades-catalog.html
+→ Then: IMPLEMENTATION-GUIDE.md (if integrating)
+→ Enjoy! 🚀
+
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║  Status: ✅ COMPLETE & READY TO USE                                       ║
+║  Version: 1.0                                                              ║
+║  Date: 2026-05-24                                                          ║
+║                                                                            ║
+║  Made with ❤️ for Survivor Lite: Thức Tỉnh                                ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
